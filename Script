@@ -122,6 +122,17 @@ RobberyTab:CreateButton({
 ServerTab:CreateButton({
     Name = "Rejoin Server",
     Callback = function()
+
+        local loader = [[
+        loadstring(game:HttpGet("https://raw.githubusercontent.com/Kovmov/Acskroll/refs/heads/main/Script"))()
+        ]]
+
+        if queue_on_teleport then
+            queue_on_teleport(loader)
+        elseif syn and syn.queue_on_teleport then
+            syn.queue_on_teleport(loader)
+        end
+
         game:GetService("TeleportService"):TeleportToPlaceInstance(
             game.PlaceId,
             game.JobId,
