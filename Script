@@ -1,0 +1,131 @@
+local function applyHoldDuration(obj)
+	if obj:IsA("ProximityPrompt") then
+		obj.HoldDuration = 0
+	end
+end
+
+for _, obj in ipairs(workspace:GetDescendants()) do
+	applyHoldDuration(obj)
+end
+
+workspace.DescendantAdded:Connect(applyHoldDuration)
+
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Window = Rayfield:CreateWindow({
+   Name = "Acskroll Hub",
+   LoadingTitle = "Loading...",
+   LoadingSubtitle = "by acskroll",
+   ConfigurationSaving = {
+      Enabled = true,
+      FolderName = nil,
+      FileName = "AcskrollHub"
+   },
+   KeySystem = false
+})
+
+-- Tabs
+local MainTab = Window:CreateTab("Main", 4483362458)
+local RobberyTab = Window:CreateTab("Robbery", 4483362458)
+local ServerTab = Window:CreateTab("Server", 4483362458)
+
+--------------------------------------------------
+-- PLAYER
+--------------------------------------------------
+
+local SpeedEnabled = false
+
+MainTab:CreateToggle({
+   Name = "Speed Hack",
+   CurrentValue = false,
+   Callback = function(Value)
+      SpeedEnabled = Value
+
+      if not Value then
+         local char = game.Players.LocalPlayer.Character
+         if char and char:FindFirstChild("Humanoid") then
+            char.Humanoid.WalkSpeed = 10.5
+         end
+      end
+   end
+})
+
+task.spawn(function()
+   while true do
+      if SpeedEnabled then
+         local char = game.Players.LocalPlayer.Character
+         if char and char:FindFirstChild("Humanoid") then
+            char.Humanoid.WalkSpeed = 40
+         end
+      end
+      task.wait(0.1)
+   end
+end)
+
+--------------------------------------------------
+-- ROBBERY
+--------------------------------------------------
+
+local BankCodeDisplay = RobberyTab:CreateParagraph({
+    Title = "Bank Code",
+    Content = "Scanning..."
+})
+
+local function getBankCode()
+
+    local folder = workspace.Map.MapModel.Bank.ScriptedElements.Codes
+
+    for _, part in ipairs(folder:GetChildren()) do
+        local gui = part:FindFirstChildOfClass("SurfaceGui")
+
+        if gui then
+            local label = gui:FindFirstChild("CodeNumber")
+
+            if label and label.Text ~= "" then
+                return label.Text
+            end
+        end
+    end
+
+    return "Unknown"
+end
+
+task.spawn(function()
+    while true do
+        BankCodeDisplay:Set({
+            Title = "Bank Code",
+            Content = getBankCode()
+        })
+
+        task.wait(1)
+    end
+end)
+
+RobberyTab:CreateButton({
+    Name = "Destroy Bank Door",
+    Callback = function()
+        workspace.Map.MapModel.Bank.ScriptedElements.EntranceDoor:Destroy()
+    end
+})
+
+RobberyTab:CreateButton({
+    Name = "Destroy Jewelry Door",
+    Callback = function()
+        workspace.Map.MapModel.JewelryStore.Shutters:Destroy()
+    end
+})
+
+--------------------------------------------------
+-- SERVER
+--------------------------------------------------
+
+ServerTab:CreateButton({
+    Name = "Rejoin Server",
+    Callback = function()
+        game:GetService("TeleportService"):TeleportToPlaceInstance(
+            game.PlaceId,
+            game.JobId,
+            game.Players.LocalPlayer
+        )
+    end
+})
